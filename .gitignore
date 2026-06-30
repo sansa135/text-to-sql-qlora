@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Model outputs / checkpoints (too large for git — store on Drive/HF Hub instead)
+outputs/
+*.bin
+*.safetensors
+*.sqlite
+
+# Data (downloaded, not committed — prepare_data.py regenerates it)
+data/processed/
+data/spider_databases/
+
+# Environment
+.env
+venv/
+.venv/
+
+# OS
+.DS_Store

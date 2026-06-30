@@ -1,0 +1,49 @@
+# QLoRA training configuration
+# Tuned for a single free-tier Colab T4 GPU (16GB VRAM)
+
+model:
+  base_model: "mistralai/Mistral-7B-Instruct-v0.2"
+  max_seq_length: 1024
+
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "bfloat16"
+  bnb_4bit_use_double_quant: true
+
+lora:
+  r: 16                # rank — 16 balances expressiveness vs trainable params for a 7B model
+  lora_alpha: 32        # alpha = 2x rank is a common, stable default
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+training:
+  output_dir: "./outputs"
+  num_train_epochs: 3
+  per_device_train_batch_size: 1     # small batch size required to fit 7B 4-bit model + activations on T4
+  gradient_accumulation_steps: 16    # effective batch size = 16
+  gradient_checkpointing: true       # trades compute for memory, necessary on T4
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.001
+  optim: "paged_adamw_8bit"          # paged optimizer avoids OOM spikes
+  logging_steps: 10
+  save_steps: 50                     # checkpoint frequently — free Colab sessions can disconnect
+  eval_steps: 50
+  save_total_limit: 3
+  fp16: false
+  bf16: true
+  report_to: "wandb"
+
+data:
+  dataset_name: "spider"
+  train_subset_size: 1500            # kept small for Colab session time limits
+  eval_subset_size: 200
+  test_subset_size: 200
